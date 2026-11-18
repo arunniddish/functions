@@ -119,15 +119,15 @@ classdef BodyPose
             d_theta_b = atan2(sin(theta_curr - theta_prev), cos(theta_curr - theta_prev));
             body_pose_inc = [d_pos_b; d_theta_b];
 
-            % Step 3B: Exact se(2) Arc Displacement via Inverse Left-Jacobian
-            if abs(d_theta_b) > 1e-6
-                half_th = 0.5 * d_theta_b;
-                V_inv = [half_th * cot(half_th), half_th; -half_th, half_th * cot(half_th)];
-                d_pos_arc = V_inv * d_pos_b;
-            else
-                d_pos_arc = d_pos_b;
-            end
-            body_arc_twist = [d_pos_arc; d_theta_b]; % Divide by dt for velocity twist
+            % % Step 3B: Exact se(2) Arc Displacement via Inverse Left-Jacobian
+            % if abs(d_theta_b) > 1e-6
+            %     half_th = 0.5 * d_theta_b;
+            %     V_inv = [half_th * cot(half_th), half_th; -half_th, half_th * cot(half_th)];
+            %     d_pos_arc = V_inv * d_pos_b;
+            % else
+            %     d_pos_arc = d_pos_b;
+            % end
+            % body_arc_twist = [d_pos_arc; d_theta_b]; % Divide by dt for velocity twist
 
 
 
