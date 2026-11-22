@@ -100,24 +100,29 @@ classdef BodyPose
 
         end
 
-        function body_pose_calculate()
+        function body_pose_inc = body_pose_calculate(P_prev, P_curr, R_prev)
             % Given: Q (2x4 template corners in body frame), P_prev (2x4), P_curr (2x4)
-            c_prev = mean(P_prev, 2);
-            c_curr = mean(P_curr, 2);
-
-            % Step 1 & 2: Absolute orientations via Arun's SVD
-            [U1, ~, V1] = svd(Q * (P_prev - c_prev)');
-            R_prev = V1 * [1, 0; 0, det(V1 * U1')] * U1';
-            theta_prev = atan2(R_prev(2,1), R_prev(1,1));
-
-            [U2, ~, V2] = svd(Q * (P_curr - c_curr)');
-            R_curr = V2 * [1, 0; 0, det(V2 * U2')] * U2';
-            theta_curr = atan2(R_curr(2,1), R_curr(1,1));
+            centroid_prev = mean(P_prev, 2);
+            centroid_curr = mean(P_curr, 2);
 
             % Step 3A: Direct Body-Frame Pose Increment [dx_b; dy_b; dtheta_b]
-            d_pos_b = R_prev' * (c_curr - c_prev);
+            d_pos_b = R_prev' * (centroid_curr - centroid_prev);
             d_theta_b = atan2(sin(theta_curr - theta_prev), cos(theta_curr - theta_prev));
             body_pose_inc = [d_pos_b; d_theta_b];
+
+            % % Step 1 & 2: Absolute orientations via Arun's SVD
+            % [U1, ~, V1] = svd(Q * (P_prev - c_prev)');
+            % R_prev = V1 * [1, 0; 0, det(V1 * U1')] * U1';
+            % theta_prev = atan2(R_prev(2,1), R_prev(1,1));
+
+            % % [U2, ~, V2] = svd(Q * (P_curr - c_curr)');
+            % R_curr = V2 * [1, 0; 0, det(V2 * U2')] * U2';
+            % theta_curr = atan2(R_curr(2,1), R_curr(1,1));
+
+            % % Step 3A: Direct Body-Frame Pose Increment [dx_b; dy_b; dtheta_b]
+            % d_pos_b = R_prev' * (c_curr - c_prev);
+            % d_theta_b = atan2(sin(theta_curr - theta_prev), cos(theta_curr - theta_prev));
+            % body_pose_inc = [d_pos_b; d_theta_b];
 
             % % Step 3B: Exact se(2) Arc Displacement via Inverse Left-Jacobian
             % if abs(d_theta_b) > 1e-6
@@ -128,6 +133,7 @@ classdef BodyPose
             %     d_pos_arc = d_pos_b;
             % end
             % body_arc_twist = [d_pos_arc; d_theta_b]; % Divide by dt for velocity twist
+        end
 
 
 
